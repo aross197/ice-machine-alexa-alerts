@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ice Machine → Alexa Alerts</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.2);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-alert {
+      background: #334155;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+    .btn-alert:hover { background: #475569; }
+    .btn-alert.warning { border-left: 4px solid var(--warning); }
+    .btn-alert.danger { border-left: 4px solid var(--error); }
+    .btn-alert.success { border-left: 4px solid var(--success); }
+    .status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.success { background: rgba(34,197,94,0.15); color: var(--success); }
+    .status.error { background: rgba(239,68,68,0.15); color: var(--error); }
+    .status.info { background: rgba(56,189,248,0.15); color: var(--accent); }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    details {
+      margin-top: 1rem;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .setup-steps {
+      margin-top: 0.75rem;
+      padding-left: 1.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .setup-steps li { margin-bottom: 0.4rem; }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧊 Ice Machine → Alexa</h1>
+      <p class="subtitle">Send alerts from your EcozyHome ice maker to your Echo</p>
+    </header>
+
+    <div class="card">
+      <label for="accessCode">Notify Me Access Code</label>
+      <input type="text" id="accessCode" placeholder="Paste the long code from the email" autocomplete="off" />
+      <p class="hint">Saved only in this browser. Never leaves your device except when sending a notification.</p>
+
+      <details>
+        <summary>How to get the access code</summary>
+        <ol class="setup-steps">
+          <li>Open the Alexa app → Skills & Games → search <strong>Notify Me</strong> (by Thomptronics) → Enable.</li>
+          <li>On any Echo say: <strong>“Alexa, open Notify Me”</strong>.</li>
+          <li>Check the email linked to your Amazon account for the access code.</li>
+          <li>Paste it above. It will be remembered on this device.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <label>Quick Ice Machine Alerts</label>
+      <button class="btn btn-alert danger" onclick="sendPreset('Ice machine is out of water. Please refill the tank.')">
+        💧 Out of water
+      </button>
+      <button class="btn btn-alert warning" onclick="sendPreset('Ice bin is full. Empty the ice basket.')">
+        🧊 Ice bin full
+      </button>
+      <button class="btn btn-alert success" onclick="sendPreset('Ice making cycle finished.')">
+        ✅ Cycle finished
+      </button>
+      <button class="btn btn-alert" onclick="sendPreset('Ice machine needs cleaning.')">
+        🧼 Needs cleaning
+      </button>
+    </div>
+
+    <div class="card">
+      <label for="customMsg">Custom message</label>
+      <textarea id="customMsg" rows="3" placeholder="Type any alert..."></textarea>
+      <button class="btn btn-primary" id="sendBtn" onclick="sendCustom()">Send to Alexa</button>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1rem;margin-bottom:0.75rem;">About EcozyHome & automation</h3>
+      <p style="font-size:0.9rem;color:var(--muted);">
+        Your Ecozy ice maker already talks to Alexa for on/off commands and sends push notifications to the EcozyHome phone app when the bin is full or water is low.
+        There is currently no public API or IFTTT support from EcozyHome, so fully automatic status alerts to Alexa are not available natively.
+      </p>
+      <p style="font-size:0.9rem;color:var(--muted);margin-top:0.75rem;">
+        This page lets you (or any automation that can call a webhook) push the same alerts as Alexa notifications so your Echo chimes and shows them.
+      </p>
+    </div>
+
+    <footer>
+      Uses the free <a href="https://www.thomptronics.com/about/notify-me" target="_blank" rel="noopener">Notify Me</a> skill ·
+      <a href="https://github.com/aross197/ice-machine-alexa-alerts" target="_blank">Source on GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'notifyMeAccessCode';
+    const API_URL = 'https://api.notifymyecho.com/v1/NotifyMe';
+
+    // Load saved code
+    const codeInput = document.getElementById('accessCode');
+    codeInput.value = localStorage.getItem(STORAGE_KEY) || '';
+
+    codeInput.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEY, codeInput.value.trim());
+    });
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = 'status show ' + type;
+    }
+
+    async function sendNotification(message) {
+      const accessCode = codeInput.value.trim();
+      if (!accessCode) {
+        showStatus('Please paste your Notify Me access code first.', 'error');
+        return;
+      }
+      if (!message || !message.trim()) {
+        showStatus('Message cannot be empty.', 'error');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEY, accessCode);
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      showStatus('Sending…', 'info');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            notification: message.trim(),
+            accessCode: accessCode,
+            title: 'Ice Machine'
+          })
+        });
+
+        if (res.ok || res.status === 200) {
+          showStatus('Sent! Check your Echo for the notification.', 'success');
+        } else if (res.status === 429) {
+          showStatus('Rate limited (max 5 notifications per 5 minutes). Wait a bit and try again.', 'error');
+        } else {
+          const text = await res.text();
+          showStatus('Error ' + res.status + ': ' + (text || 'Unknown error'), 'error');
+        }
+      } catch (err) {
+        // CORS or network error – common when calling from browser
+        showStatus('Browser blocked the request (CORS). Use the workaround below or call the API from a server/IFTTT.', 'error');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function sendPreset(msg) {
+      document.getElementById('customMsg').value = msg;
+      sendNotification(msg);
+    }
+
+    function sendCustom() {
+      const msg = document.getElementById('customMsg').value;
+      sendNotification(msg);
+    }
+  </script>
+</body>
+</html>
